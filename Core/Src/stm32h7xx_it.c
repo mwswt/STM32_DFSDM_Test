@@ -55,7 +55,9 @@
 /* USER CODE END 0 */
 
 /* External variables --------------------------------------------------------*/
-
+extern PCD_HandleTypeDef hpcd_USB_OTG_FS;
+extern DMA_HandleTypeDef hdma_adc3;
+extern TIM_HandleTypeDef htim3;
 /* USER CODE BEGIN EV */
 
 /* USER CODE END EV */
@@ -84,7 +86,14 @@ void NMI_Handler(void)
 void HardFault_Handler(void)
 {
   /* USER CODE BEGIN HardFault_IRQn 0 */
-
+    __asm volatile
+    (
+      "TST lr, #4 \n"
+      "ITE EQ \n"
+      "MRSEQ r0, MSP \n"
+      "MRSNE r0, PSP \n"
+      "B hard_fault_handler_c \n"
+    );
   /* USER CODE END HardFault_IRQn 0 */
   while (1)
   {
@@ -199,6 +208,34 @@ void SysTick_Handler(void)
 /******************************************************************************/
 
 /**
+  * @brief This function handles DMA1 stream0 global interrupt.
+  */
+void DMA1_Stream0_IRQHandler(void)
+{
+  /* USER CODE BEGIN DMA1_Stream0_IRQn 0 */
+
+  /* USER CODE END DMA1_Stream0_IRQn 0 */
+  HAL_DMA_IRQHandler(&hdma_adc3);
+  /* USER CODE BEGIN DMA1_Stream0_IRQn 1 */
+
+  /* USER CODE END DMA1_Stream0_IRQn 1 */
+}
+
+/**
+  * @brief This function handles TIM3 global interrupt.
+  */
+void TIM3_IRQHandler(void)
+{
+  /* USER CODE BEGIN TIM3_IRQn 0 */
+
+  /* USER CODE END TIM3_IRQn 0 */
+  HAL_TIM_IRQHandler(&htim3);
+  /* USER CODE BEGIN TIM3_IRQn 1 */
+
+  /* USER CODE END TIM3_IRQn 1 */
+}
+
+/**
   * @brief This function handles EXTI line[15:10] interrupts.
   */
 void EXTI15_10_IRQHandler(void)
@@ -212,6 +249,47 @@ void EXTI15_10_IRQHandler(void)
   /* USER CODE END EXTI15_10_IRQn 1 */
 }
 
-/* USER CODE BEGIN 1 */
+/**
+  * @brief This function handles USB On The Go FS global interrupt.
+  */
+void OTG_FS_IRQHandler(void)
+{
+  /* USER CODE BEGIN OTG_FS_IRQn 0 */
 
+  /* USER CODE END OTG_FS_IRQn 0 */
+  HAL_PCD_IRQHandler(&hpcd_USB_OTG_FS);
+  /* USER CODE BEGIN OTG_FS_IRQn 1 */
+
+  /* USER CODE END OTG_FS_IRQn 1 */
+}
+
+/* USER CODE BEGIN 1 */
+void hard_fault_handler_c(uint32_t *stack)
+{
+  uint32_t r0  = stack[0];
+  uint32_t r1  = stack[1];
+  uint32_t r2  = stack[2];
+  uint32_t r3  = stack[3];
+  uint32_t r12 = stack[4];
+  uint32_t lr  = stack[5];
+  uint32_t pc  = stack[6];
+  uint32_t psr = stack[7];
+
+  printf("HardFault!\n");
+  printf(" R0  = 0x%08lX\n", r0);
+  printf(" R1  = 0x%08lX\n", r1);
+  printf(" R2  = 0x%08lX\n", r2);
+  printf(" R3  = 0x%08lX\n", r3);
+  printf(" R12 = 0x%08lX\n", r12);
+  printf(" LR  = 0x%08lX\n", lr);
+  printf(" PC  = 0x%08lX\n", pc);
+  printf(" PSR = 0x%08lX\n", psr);
+
+  printf("CFSR = 0x%08lX\n", SCB->CFSR);
+  printf("HFSR = 0x%08lX\n", SCB->HFSR);
+  printf("MMFAR = 0x%08lX\n", SCB->MMFAR);
+  printf("BFAR = 0x%08lX\n", SCB->BFAR);
+
+  while(1); // halt
+}
 /* USER CODE END 1 */

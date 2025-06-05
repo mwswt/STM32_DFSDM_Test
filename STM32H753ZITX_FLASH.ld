@@ -46,7 +46,9 @@ MEMORY
   FLASH (rx)     : ORIGIN = 0x08000000, LENGTH = 2048K
   DTCMRAM (xrw)  : ORIGIN = 0x20000000, LENGTH = 128K
   RAM_D1 (xrw)   : ORIGIN = 0x24000000, LENGTH = 512K
-  RAM_D2 (xrw)   : ORIGIN = 0x30000000, LENGTH = 288K
+  RAM1_D2 (xrw)	 : ORIGIN = 0x30000000, LENGTH = 128K
+  RAM2_D2 (xrw)	 : ORIGIN = 0x30020000, LENGTH = 128K
+  RAM3_D2 (xrw)	 : ORIGIN = 0x30040000, LENGTH = 32K
   RAM_D3 (xrw)   : ORIGIN = 0x38000000, LENGTH = 64K
   ITCMRAM (xrw)  : ORIGIN = 0x00000000, LENGTH = 64K
 }
@@ -172,12 +174,12 @@ SECTIONS
     . = ABSOLUTE(0x30040000);
     *(.RxDescripSection) 
     
-    . = ABSOLUTE(0x30040060);
+    . = ABSOLUTE(0x30040100);
     *(.TxDescripSection)
     
-    . = ABSOLUTE(0x30040200);
+    . = ABSOLUTE(0x30041000);
   	*(.Rx_PoolSection)
-  } >RAM_D2
+  } >RAM3_D2
 
   /* Remove information from the standard libraries */
   /DISCARD/ :
